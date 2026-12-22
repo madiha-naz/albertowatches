@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100b07">
+  <meta name="description" content="Browse the Alberto Watch Company price list and add watches to your cart.">
+  <title>Price List | Alberto Watch Company</title>
+   <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #100d09;
+      --panel: #19130d;
+      --paper: #f3efe6;
+      --muted: #b8aa94;
+      --gold: #c5a45e;
+      --gold-light: #e2c47e;
+      --line: rgba(243, 239, 230, 0.13);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Arial, Helvetica, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--sans);
+    }
+
+    a { color: inherit; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .skip-link {
+      position: fixed;
+      z-index: 20;
+      top: 10px;
+      left: 10px;
+      padding: 12px 16px;
+      transform: translateY(-160%);
+      background: var(--gold-light);
+      color: var(--ink);
+    }
+
+    .skip-link:focus { transform: translateY(0); }
+
+    .site-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      min-height: 82px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+      padding: 0 7.5%;
+      border-bottom: 1px solid var(--line);
+      background: #0c0a08;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--paper);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-family: var(--serif);
+      font-size: 1.5rem;
+    }
+
+    .brand-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .brand-name span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.54rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+    }
+
+    .navigation {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2vw, 28px);
+    }
+
+    .navigation a {
+      color: #e1d8c8;
+      font-size: 0.72rem;
+      text-decoration: none;
+    }
+
+    .navigation a:hover,
+    .navigation a[aria-current="page"] { color: var(--gold-light); }
+
+    .page-main {
+      min-height: 75vh;
+      padding: 74px 7.5% 100px;
+      background:
+        radial-gradient(ellipse at 75% 0%, rgba(119, 75, 35, 0.2), transparent 35%),
+        linear-gradient(135deg, #0b0907, #21160c);
+    }
+
+    .page-shell { max-width: 1280px; margin: 0 auto; }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 15px;
+      color: var(--gold-light);
+      font-size: 0.64rem;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 25px;
+      height: 1px;
+      background: var(--gold);
+      content: "";
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(3rem, 6vw, 5.3rem);
+      font-weight: 400;
+      letter-spacing: -0.055em;
+      line-height: 1.05;
+    }
+
+    h1 em { color: var(--gold-light); font-weight: 400; }
+
+    .intro {
+      max-width: 680px;
+      margin: 20px 0 42px;
+      color: #c0b29d;
+      font-size: 0.86rem;
+      line-height: 1.85;
+    }
+
+    .price-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      align-items: start;
+      gap: 28px;
+    }
+
+    .price-list-panel,
+    .selection-panel {
+      border: 1px solid var(--line);
+      background: rgba(15, 12, 9, 0.68);
+    }
+
+    .price-list-panel { overflow: hidden; }
+
+    .list-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 21px 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .list-heading h2,
+    .selection-panel h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 400;
+    }
+
+    .list-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.68rem;
+    }
+
+    .table-scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 14px 18px;
+      color: #b8aa94;
+      font-size: 0.61rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 18px;
+      border-top: 1px solid rgba(243, 239, 230, 0.08);
+      font-size: 0.78rem;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover { background: rgba(197, 164, 94, 0.06); }
+
+    .watch-select {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .watch-name {
+      color: var(--paper);
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      text-decoration-color: rgba(226, 196, 126, 0.45);
+      text-underline-offset: 3px;
+    }
+
+    .watch-category {
+      color: var(--muted);
+      font-size: 0.67rem;
+    }
+
+    .watch-price {
+      color: var(--gold-light);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .quantity {
+      width: 66px;
+      min-height: 36px;
+      padding: 6px 8px;
+      border: 1px solid #554531;
+      background: #100d09;
+      color: var(--paper);
+      font: inherit;
+    }
+
+    .quantity:disabled { opacity: 0.45; }
+
+    .selection-panel {
+      position: sticky;
+      top: 20px;
+      padding: 24px;
+    }
+
+    .selection-panel > p {
+      margin: 12px 0 22px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      line-height: 1.7;
+    }
+
+    .selection-total {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 17px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      font-size: 0.78rem;
+    }
+
+    .selection-total strong {
+      color: var(--gold-light);
+      font-size: 1rem;
+    }
+
+    .selection-count {
+      display: block;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.68rem;
+    }
+
+    .submit-button {
+      display: flex;
+      width: 100%;
+      min-height: 50px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 12px 16px;
+      border: 0;
+      background: var(--gold);
+      color: #14130f;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      transition: background 180ms ease, transform 180ms ease;
+    }
+
+    .submit-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: var(--gold-light);
+    }
+
+    .submit-button:disabled { cursor: not-allowed; opacity: 0.55; }
+
+    .form-feedback {
+      margin: 13px 0 0;
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      line-height: 1.6;
+    }
+
+    .price-note {
+      margin: 22px 0 0;
+      color: #9c8b73;
+      font-size: 0.68rem;
+      line-height: 1.7;
+    }
+
+    .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 23px 7.5%;
+      border-top: 1px solid var(--line);
+      background: #0c0a08;
+      color: #a99b85;
+      font-size: 0.67rem;
+    }
+
+    .site-footer a { color: var(--gold-light); text-decoration: none; }
+
+    @media (max-width: 900px) {
+      .site-header { padding-right: 5%; padding-left: 5%; }
+      .page-main { padding-right: 5%; padding-left: 5%; }
+      .price-form { grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; }
+      th, td { padding-right: 12px; padding-left: 12px; }
+    }
+
+    @media (max-width: 700px) {
+      .site-header { flex-wrap: wrap; gap: 0; padding-top: 14px; padding-bottom: 14px; }
+      .navigation { width: 100%; justify-content: space-between; gap: 10px; padding-top: 15px; }
+      .navigation a { font-size: 0.65rem; }
+      .page-main { padding-top: 55px; }
+      .price-form { grid-template-columns: 1fr; }
+      .selection-panel { position: static; grid-row: 1; }
+      .site-footer { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 480px) {
+      .brand-mark { width: 35px; height: 35px; }
+      .brand-name { font-size: 0.65rem; }
+      .navigation { flex-wrap: wrap; justify-content: flex-start; gap: 10px 18px; }
+      h1 { font-size: 3rem; }
+      .intro { margin-bottom: 30px; }
+      .list-heading { align-items: flex-start; flex-direction: column; }
+      th, td { padding: 12px 10px; }
+      .watch-name { font-size: 0.95rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  
+ <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Alberto Watch Company home">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <span class="brand-name">ALBERTO <span>WATCH COMPANY</span></span>
+    </a>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
+      <span class="menu-toggle__label">Menu</span>
+      <span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
+
+    <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="technologies.html">technologies</a>
+      <a href="contact.html">price-list</a>
+      <a href="#collection">gallery</a>
+      <a href="contact.html">store-locator</a>
+      <a href="support.html">support</a>
+      <a href="about.html">about</a>
+      <a href="contact.html">contact us</a>
+      
+    </nav>
+  </header>
+
+  <main class="page-main" id="main-content">
+    <div class="page-shell">
+      <p class="eyebrow">The Alberto collection</p>
+      <h1>A clear view of <em>every timepiece.</em></h1>
+      <p class="intro">Browse the collection and its sample prices. Select the watches you are interested in, choose quantities, and continue to your cart to review billing details.</p>
+
+      <form class="price-form" id="price-form">
+        <section class="price-list-panel" aria-labelledby="price-list-heading">
+          <div class="list-heading">
+            <h2 id="price-list-heading">Watch price list</h2>
+            <p>25 timepieces · USD</p>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col"><span class="sr-only">Select</span></th>
+                  <th scope="col">Timepiece</th>
+                  <th scope="col">Collection</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Qty</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-product-id="1" data-price="48000" data-image="image/WhatsApp Image 2026-12-17 at 1.51.57 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Aurelia"></td><td><a class="watch-name" href="productpage1.html">The Aurelia</a></td><td class="watch-category">Luxury</td><td class="watch-price">$480</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Aurelia" disabled></td>
+                </tr>
+                <tr data-product-id="2" data-price="36000" data-image="WhatsApp Image 2026-12-17 at 1.51.58 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Heritage"></td><td><a class="watch-name" href="productpage2.html">The Heritage</a></td><td class="watch-category">Vintage</td><td class="watch-price">$360</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Heritage" disabled></td>
+                </tr>
+                <tr data-product-id="3" data-price="52500" data-image="image/WhatsApp Image 2026-12-17 at 1.51.59 PM (1).jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Regent"></td><td><a class="watch-name" href="productpage3.html">The Regent</a></td><td class="watch-category">Luxury</td><td class="watch-price">$525</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Regent" disabled></td>
+                </tr>
+                <tr data-product-id="4" data-price="39500" data-image="image/WhatsApp Image 2026-12-17 at 1.51.59 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Foundry"></td><td><a class="watch-name" href="productpage4.html">The Foundry</a></td><td class="watch-category">Vintage</td><td class="watch-price">$395</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Foundry" disabled></td>
+                </tr>
+                <tr data-product-id="5" data-price="59000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.00 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Meridian"></td><td><a class="watch-name" href="productpage5.html">The Meridian</a></td><td class="watch-category">Luxury</td><td class="watch-price">$590</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Meridian" disabled></td>
+                </tr>
+                <tr data-product-id="6" data-price="34000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.01 PM (1).jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Archive"></td><td><a class="watch-name" href="productpage6.html">The Archive</a></td><td class="watch-category">Vintage</td><td class="watch-price">$340</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Archive" disabled></td>
+                </tr>
+                <tr data-product-id="7" data-price="62500" data-image="image/WhatsApp Image 2026-12-17 at 1.52.01 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Solstice"></td><td><a class="watch-name" href="productpage7.html">The Solstice</a></td><td class="watch-category">Luxury</td><td class="watch-price">$625</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Solstice" disabled></td>
+                </tr>
+                <tr data-product-id="8" data-price="37500" data-image="image/WhatsApp Image 2026-12-17 at 1.52.02 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Old Town"></td><td><a class="watch-name" href="productpage8.html">The Old Town</a></td><td class="watch-category">Vintage</td><td class="watch-price">$375</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Old Town" disabled></td>
+                </tr>
+                <tr data-product-id="9" data-price="71000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.03 PM (1).jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Grandview"></td><td><a class="watch-name" href="productpage9.html">The Grandview</a></td><td class="watch-category">Luxury</td><td class="watch-price">$710</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Grandview" disabled></td>
+                </tr>
+                <tr data-product-id="10" data-price="42000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.03 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Keepsake"></td><td><a class="watch-name" href="productpage10.html">The Keepsake</a></td><td class="watch-category">Vintage</td><td class="watch-price">$420</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Keepsake" disabled></td>
+                </tr>
+                <tr data-product-id="11" data-price="68000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.04 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Palazzo"></td><td><a class="watch-name" href="productpage11.html">The Palazzo</a></td><td class="watch-category">Luxury</td><td class="watch-price">$680</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Palazzo" disabled></td>
+                </tr>
+                <tr data-product-id="12" data-price="45000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.05 PM (1).jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Wayfarer"></td><td><a class="watch-name" href="productpage12.html">The Wayfarer</a></td><td class="watch-category">Vintage</td><td class="watch-price">$450</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Wayfarer" disabled></td>
+                </tr>
+                <tr data-product-id="13" data-price="74000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.05 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Monarch"></td><td><a class="watch-name" href="productpage13.html">The Monarch</a></td><td class="watch-category">Luxury</td><td class="watch-price">$740</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Monarch" disabled></td>
+                </tr>
+                <tr data-product-id="14" data-price="38500" data-image="image/WhatsApp Image 2026-12-17 at 1.52.06 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Timekeeper"></td><td><a class="watch-name" href="productpage14.html">The Timekeeper</a></td><td class="watch-category">Vintage</td><td class="watch-price">$385</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Timekeeper" disabled></td>
+                </tr>
+                <tr data-product-id="15" data-price="82000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.07 PM (1).jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Astoria"></td><td><a class="watch-name" href="productpage15.html">The Astoria</a></td><td class="watch-category">Luxury</td><td class="watch-price">$820</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Astoria" disabled></td>
+                </tr>
+                <tr data-product-id="16" data-price="46000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.07 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Centennial"></td><td><a class="watch-name" href="productpage16.html">The Centennial</a></td><td class="watch-category">Vintage</td><td class="watch-price">$460</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Centennial" disabled></td>
+                </tr>
+                <tr data-product-id="17" data-price="89500" data-image="image/WhatsApp Image 2026-12-17 at 1.52.08 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Echelon"></td><td><a class="watch-name" href="productpage17.html">The Echelon</a></td><td class="watch-category">Luxury</td><td class="watch-price">$895</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Echelon" disabled></td>
+                </tr>
+                <tr data-product-id="18" data-price="51000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.10 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Storyteller"></td><td><a class="watch-name" href="productpage18.html">The Storyteller</a></td><td class="watch-category">Vintage</td><td class="watch-price">$510</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Storyteller" disabled></td>
+                </tr>
+                <tr data-product-id="19" data-price="96000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.11 PM (1).jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Sovereign"></td><td><a class="watch-name" href="productpage19.html">The Sovereign</a></td><td class="watch-category">Luxury</td><td class="watch-price">$960</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Sovereign" disabled></td>
+                </tr>
+                <tr data-product-id="20" data-price="54500" data-image="image/WhatsApp Image 2026-12-17 at 1.52.11 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Workshop"></td><td><a class="watch-name" href="productpage20.html">The Workshop</a></td><td class="watch-category">Vintage</td><td class="watch-price">$545</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Workshop" disabled></td>
+                </tr>
+                <tr data-product-id="21" data-price="78000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.12 PM (1).jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Bellamy"></td><td><a class="watch-name" href="productpage21.html">The Bellamy</a></td><td class="watch-category">Luxury</td><td class="watch-price">$780</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Bellamy" disabled></td>
+                </tr>
+                <tr data-product-id="22" data-price="57500" data-image="image/WhatsApp Image 2026-12-17 at 1.52.12 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Daymark"></td><td><a class="watch-name" href="productpage22.html">The Daymark</a></td><td class="watch-category">Vintage</td><td class="watch-price">$575</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Daymark" disabled></td>
+                </tr>
+                <tr data-product-id="23" data-price="105000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.13 PM (1).jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Valour"></td><td><a class="watch-name" href="productpage23.html">The Valour</a></td><td class="watch-category">Luxury</td><td class="watch-price">$1,050</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Valour" disabled></td>
+                </tr>
+                <tr data-product-id="24" data-price="63000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.13 PM (2).jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Lasting Hour"></td><td><a class="watch-name" href="productpage24.html">The Lasting Hour</a></td><td class="watch-category">Vintage</td><td class="watch-price">$630</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Lasting Hour" disabled></td>
+                </tr>
+                <tr data-product-id="25" data-price="118000" data-image="image/WhatsApp Image 2026-12-17 at 1.52.13 PM.jpeg">
+                  <td><input class="watch-select" type="checkbox" aria-label="Select The Evermore"></td><td><a class="watch-name" href="productpage25.html">The Evermore</a></td><td class="watch-category">Luxury</td><td class="watch-price">$1,180</td><td><input class="quantity" type="number" min="1" step="1" value="1" aria-label="Quantity for The Evermore" disabled></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="selection-panel" aria-labelledby="selection-heading">
+          <h2 id="selection-heading">Your selection</h2>
+          <p>Choose one or more watches to add them to your shopping cart.</p>
+          <div class="selection-total"><span>Estimated subtotal</span><strong id="subtotal">$0</strong></div>
+          <span class="selection-count" id="selection-count" aria-live="polite">No watches selected</span>
+          <button class="submit-button" id="add-selected" type="submit" disabled>
+            Add selected to cart <span aria-hidden="true">→</span>
+          </button>
+          <p class="form-feedback" id="form-feedback" role="status" hidden></p>
+          <p class="price-note">Prices are examples for this demo. Shipping and taxes are not included. Online payment is not available in this demo.</p>
+        </aside>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 Alberto Watch Company. All rights reserved.</span>
+    <a href="cart.html">Review your cart <span aria-hidden="true">↗</span></a>
+  </footer>
+
+  <script>
+    const cartStorageKey = "alberto-watch-cart";
+    const priceForm = document.querySelector("#price-form");
+    const priceRows = [...priceForm.querySelectorAll("tbody tr")];
+    const subtotalElement = document.querySelector("#subtotal");
+    const selectionCount = document.querySelector("#selection-count");
+    const addSelectedButton = document.querySelector("#add-selected");
+    const formFeedback = document.querySelector("#form-feedback");
+
+    const formatPrice = (priceInCents) => new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0
+    }).format(priceInCents / 100);
+
+    const updateSelection = () => {
+      let subtotal = 0;
+      let selectedQuantity = 0;
+
+      priceRows.forEach((row) => {
+        const checkbox = row.querySelector(".watch-select");
+        const quantity = row.querySelector(".quantity");
+        quantity.disabled = !checkbox.checked;
+        quantity.required = checkbox.checked;
+        if (checkbox.checked) {
+          const itemQuantity = Number(quantity.value);
+          if (Number.isInteger(itemQuantity) && itemQuantity > 0) {
+            subtotal += Number(row.dataset.price) * itemQuantity;
+            selectedQuantity += itemQuantity;
+          }
+        }
+      });
+
+      subtotalElement.textContent = formatPrice(subtotal);
+      selectionCount.textContent = selectedQuantity
+        ? `${selectedQuantity} ${selectedQuantity === 1 ? "watch" : "watches"} selected`
+        : "No watches selected";
+      addSelectedButton.disabled = selectedQuantity === 0;
+      formFeedback.hidden = true;
+    };
+
+    priceForm.addEventListener("change", (event) => {
+      if (event.target.matches(".watch-select")) updateSelection();
+    });
+
+    priceForm.addEventListener("input", (event) => {
+      if (event.target.matches(".quantity")) updateSelection();
+    });
+
+    priceForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!priceForm.reportValidity()) return;
+      const selectedRows = priceRows.filter((row) => row.querySelector(".watch-select").checked);
+      if (!selectedRows.length) {
+        formFeedback.textContent = "Select at least one watch to continue.";
+        formFeedback.hidden = false;
+        return;
+      }
+
+      const savedCart = localStorage.getItem(cartStorageKey);
+      const cart = savedCart ? JSON.parse(savedCart) : [];
+      if (!Array.isArray(cart)) throw new Error("The saved shopping cart is invalid.");
+
+      selectedRows.forEach((row) => {
+        const productId = Number(row.dataset.productId);
+        const quantity = Number(row.querySelector(".quantity").value);
+        const price = Number(row.dataset.price);
+        if (!Number.isInteger(productId) || !Number.isInteger(quantity) || quantity < 1 ||
+          !Number.isInteger(price) || price < 0) {
+          throw new Error(`Invalid price list entry for product ${row.dataset.productId}.`);
+        }
+
+        const name = row.querySelector(".watch-name").textContent;
+        const category = row.querySelector(".watch-category").textContent;
+        const existingItem = cart.find((item) => item.id === productId);
+        if (existingItem) {
+          existingItem.quantity += quantity;
+        } else {
+          cart.push({
+            id: productId,
+            name,
+            category,
+            price,
+            image: row.dataset.image,
+            quantity
+          });
+        }
+      });
+
+      localStorage.setItem(cartStorageKey, JSON.stringify(cart));
+      window.location.href = "cart.html";
+    });
+
+    updateSelection();
+  </script>
+</body>
+</html>
