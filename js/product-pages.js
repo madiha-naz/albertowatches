@@ -1,6 +1,6 @@
 const watchProducts = [
   { name: "The Aurelia", category: "Luxury", price: "$480", description: "Elegant lines and a quietly polished presence.", image: "image/WhatsApp Image 2026-12-17 at 1.51.57 PM.jpeg" },
-  { name: "The Heritage", category: "Vintage", price: "$360", description: "A timeless silhouette with a lived-in spirit.", image: "WhatsApp Image 2026-12-17 at 1.51.58 PM.jpeg" },
+  { name: "The Heritage", category: "Vintage", price: "$360", description: "A timeless silhouette with a lived-in spirit.", image: "image/WhatsApp Image 2026-12-17 at 1.51.58 PM.jpeg" },
   { name: "The Regent", category: "Luxury", price: "$525", description: "Understated refinement for moments worth marking.", image: "image/WhatsApp Image 2026-12-17 at 1.51.59 PM (1).jpeg" },
   { name: "The Foundry", category: "Vintage", price: "$395", description: "Classic character with an easy everyday feel.", image: "image/WhatsApp Image 2026-12-17 at 1.51.59 PM.jpeg" },
   { name: "The Meridian", category: "Luxury", price: "$590", description: "Balanced proportions with a polished finish.", image: "image/WhatsApp Image 2026-12-17 at 1.52.00 PM.jpeg" },
@@ -25,34 +25,6 @@ const watchProducts = [
   { name: "The Lasting Hour", category: "Vintage", price: "$630", description: "Vintage-inspired style with a personal touch.", image: "image/WhatsApp Image 2026-12-17 at 1.52.13 PM (2).jpeg" },
   { name: "The Evermore", category: "Luxury", price: "$1,180", description: "A timeless finishing touch for your collection.", image: "image/WhatsApp Image 2026-12-17 at 1.52.13 PM.jpeg" }
 ];
-
-const cartStorageKey = "alberto-watch-cart";
-const cartLink = document.createElement("a");
-cartLink.className = "product-cart-link";
-cartLink.href = "cart.html";
-cartLink.setAttribute("aria-label", "Shopping cart, 0 items");
-cartLink.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Cart</span><span class="product-cart-count" aria-hidden="true">0</span>';
-
-const primaryNavigation = document.querySelector("#primary-navigation");
-if (primaryNavigation) primaryNavigation.append(cartLink);
-
-const readCart = () => {
-  const savedCart = localStorage.getItem(cartStorageKey);
-  if (!savedCart) return [];
-
-  const cart = JSON.parse(savedCart);
-  if (!Array.isArray(cart)) throw new Error("The saved shopping cart is invalid.");
-  return cart;
-};
-
-const updateCartCount = () => {
-  const itemCount = readCart().reduce((total, item) => total + item.quantity, 0);
-  const count = cartLink.querySelector(".product-cart-count");
-  count.textContent = String(itemCount);
-  cartLink.setAttribute("aria-label", `Shopping cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}`);
-};
-
-updateCartCount();
 
 const productDetail = document.querySelector("[data-product-number]");
 
@@ -86,7 +58,7 @@ if (productDetail) {
   addToCartButton.setAttribute("aria-label", `Add ${product.name} to cart and continue to checkout`);
   addToCartButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Add to cart</span>';
   addToCartButton.addEventListener("click", () => {
-    const cart = readCart();
+    const cart = window.AlbertoWatchCart.read();
     const existingItem = cart.find((item) => item.id === productNumber);
     const priceInCents = Number(product.price.replace(/[$,]/g, "")) * 100;
     if (existingItem) {
@@ -102,7 +74,7 @@ if (productDetail) {
       });
     }
 
-    localStorage.setItem(cartStorageKey, JSON.stringify(cart));
+    window.AlbertoWatchCart.save(cart);
     window.location.href = "cart.html";
   });
   document.querySelector(".product-detail-actions").prepend(addToCartButton);

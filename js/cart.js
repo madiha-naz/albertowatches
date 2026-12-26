@@ -1,23 +1,9 @@
-const cartStorageKey = "alberto-watch-cart";
 const cartItemsContainer = document.querySelector("#cart-items");
 const cartEmptyMessage = document.querySelector("#cart-empty");
 const billingPanel = document.querySelector("#billing-panel");
 const subtotalElement = document.querySelector("#cart-subtotal");
 const billingForm = document.querySelector("#billing-form");
 const billingFeedback = document.querySelector("#billing-feedback");
-
-const readCart = () => {
-  const savedCart = localStorage.getItem(cartStorageKey);
-  if (!savedCart) return [];
-
-  const cart = JSON.parse(savedCart);
-  if (!Array.isArray(cart)) throw new Error("The saved shopping cart is invalid.");
-  return cart;
-};
-
-const saveCart = (cart) => {
-  localStorage.setItem(cartStorageKey, JSON.stringify(cart));
-};
 
 const formatPrice = (priceInCents) => new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -26,19 +12,13 @@ const formatPrice = (priceInCents) => new Intl.NumberFormat("en-US", {
 }).format(priceInCents / 100);
 
 const renderCart = () => {
-  const cart = readCart();
+  const cart = window.AlbertoWatchCart.read();
   cartItemsContainer.replaceChildren();
   cartEmptyMessage.hidden = cart.length > 0;
   billingPanel.hidden = cart.length === 0;
 
   let subtotal = 0;
   cart.forEach((item) => {
-    if (!Number.isInteger(item.id) || typeof item.name !== "string" ||
-      typeof item.image !== "string" || !Number.isInteger(item.price) ||
-      !Number.isInteger(item.quantity) || item.quantity < 1) {
-      throw new Error("A saved shopping cart item is invalid.");
-    }
-
     subtotal += item.price * item.quantity;
     const row = document.createElement("article");
     row.className = "cart-item";
@@ -94,11 +74,11 @@ cartItemsContainer.addEventListener("change", (event) => {
   }
 
   const productId = Number(row.dataset.productId);
-  const cart = readCart();
+  const cart = window.AlbertoWatchCart.read();
   const item = cart.find((cartItem) => cartItem.id === productId);
   if (!item) throw new Error(`Shopping cart item ${productId} was not found.`);
   item.quantity = quantity;
-  saveCart(cart);
+  window.AlbertoWatchCart.save(cart);
   renderCart();
 });
 
@@ -109,7 +89,7 @@ cartItemsContainer.addEventListener("click", (event) => {
 
   const row = removeButton.closest("[data-product-id]");
   const productId = Number(row.dataset.productId);
-  saveCart(readCart().filter((item) => item.id !== productId));
+  window.AlbertoWatchCart.save(window.AlbertoWatchCart.read().filter((item) => item.id !== productId));
   renderCart();
 });
 
